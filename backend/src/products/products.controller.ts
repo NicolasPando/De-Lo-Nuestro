@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
-import { AdjustDto, CreateProductDto, RestockDto, UpdateProductDto } from './products.dto';
+import { AdjustDto, CreateProductDto, RestockDto, UpdateBatchDto, UpdateProductDto } from './products.dto';
 import { ProductsService } from './products.service';
 
 @Controller('products')
@@ -39,6 +39,20 @@ export class ProductsController {
   @Post(':id/adjust')
   adjust(@Param('id', ParseUUIDPipe) id: string, @Body() dto: AdjustDto) {
     return this.service.adjust(id, dto);
+  }
+
+  @Get(':id/batches')
+  batches(@Param('id', ParseUUIDPipe) id: string) {
+    return this.service.listBatches(id);
+  }
+
+  @Patch(':id/batches/:batchId')
+  updateBatch(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('batchId', ParseUUIDPipe) batchId: string,
+    @Body() dto: UpdateBatchDto,
+  ) {
+    return this.service.updateBatch(id, batchId, dto.expiresAt ?? null);
   }
 
   @Get(':id/movements')

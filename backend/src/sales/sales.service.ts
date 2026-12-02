@@ -4,6 +4,7 @@ import * as ExcelJS from 'exceljs';
 import { DataSource, IsNull, Repository } from 'typeorm';
 import { Category } from '../categories/category.entity';
 import { round2, round3 } from '../common/numeric';
+import { addToBatch, consumeFefo } from '../products/batches';
 import { Product } from '../products/product.entity';
 import { MovementType, StockMovement } from '../products/stock-movement.entity';
 import { Sale, SaleItem } from './sale.entity';
@@ -37,7 +38,13 @@ export class SalesService {
         if (product.stock < line.quantity) {
           throw new BadRequestException(`Stock insuficiente de ${product.name} (disponible: ${product.stock})`);
         }
-        const category = product.categoryId ? await m.findOne(Category, { where: { id: product.categoryId } }) : null;
+        const cats = await m
+          .createQueryBuilder(Category, 'c')
+          .innerJoin('product_categories', 'pc', 'pc."categoryId" = c.id')
+          .where('pc."productId" = :id', { id: productId })
+          .orderBy('c.name', 'ASC')
+          .getMany();
+        const allocations = await consumeFefo(m, productId, line.quantity);
         const unitPrice = line.unitPrice ?? product.salePrice;
         const subtotal = round2(line.quantity * unitPrice);
         total += subtotal;
@@ -45,12 +52,13 @@ export class SalesService {
           m.create(SaleItem, {
             productId,
             productName: product.name,
-            categoryName: category?.name ?? null,
+            categoryName: cats.length ? cats.map((c) => c.name).join(', ') : null,
             unit: product.unit,
             quantity: line.quantity,
             unitPrice,
             unitCost: product.costPrice,
             subtotal,
+            allocations,
           }),
         );
         updates.push({ product, quantity: line.quantity });
@@ -90,6 +98,10 @@ export class SalesService {
         if (!product) continue;
         product.stock = round3(product.stock + it.quantity);
         await m.save(product);
+        // Devuelve el stock a los mismos lotes de donde salió (si no se sabe, queda sin fecha).
+        for (const a of it.allocations ?? [{ expiresAt: null, quantity: it.quantity }]) {
+          await addToBatch(m, it.productId, a.quantity, a.expiresAt);
+        }
         await m.save(m.create(StockMovement, { productId: it.productId, type: MovementType.ANULACION, quantity: it.quantity, saleId: id }));
       }
       return { ok: true };

@@ -1,5 +1,6 @@
 import { Column, CreateDateColumn, Entity, Generated, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { numeric } from '../common/numeric';
+import { Allocation } from '../products/batches';
 import { Unit } from '../products/product.entity';
 
 @Entity('sales')
@@ -31,4 +32,6 @@ export class SaleItem {
   @Column('numeric', { precision: 12, scale: 2, transformer: numeric }) unitPrice: number;
   @Column('numeric', { precision: 12, scale: 2, transformer: numeric }) unitCost: number;
   @Column('numeric', { precision: 12, scale: 2, transformer: numeric }) subtotal: number;
+  // De qué lotes salió el stock (para devolverlo al mismo lote si se anula la venta)
+  @Column({ type: 'jsonb', nullable: true }) allocations: Allocation[] | null;
 }

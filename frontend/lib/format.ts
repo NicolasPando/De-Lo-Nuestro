@@ -13,7 +13,11 @@ export const todayAR = () => new Date().toLocaleDateString('en-CA', { timeZone: 
 
 export const daysUntil = (isoDate: string) => Math.round((Date.parse(isoDate) - Date.parse(todayAR())) / 86400000);
 
-export const shortDate = (isoDate: string) => isoDate.split('-').reverse().slice(0, 2).join('/');
+// dd/mm (si es de otro año, dd/mm/aa)
+export const shortDate = (isoDate: string) => {
+  const [y, m, d] = isoDate.split('-');
+  return y === todayAR().slice(0, 4) ? `${d}/${m}` : `${d}/${m}/${y.slice(2)}`;
+};
 
 export const dateTime = (iso: string) =>
   new Date(iso).toLocaleString('es-AR', { timeZone: TZ, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });

@@ -1,6 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import ThemeToggle from '@/components/ThemeToggle';
 import { api, setToken } from '@/lib/api';
 
 export default function Login() {
@@ -25,6 +26,8 @@ export default function Login() {
   }
 
   return (
+    <>
+    <ThemeToggle className="theme-fixed" />
     <form className="login" onSubmit={submit}>
       <h1>De lo nuestro lo mejor</h1>
       <label className="field">
@@ -38,5 +41,6 @@ export default function Login() {
       {error && <p className="error">{error}</p>}
       <button className="primary" disabled={busy}>Ingresar</button>
     </form>
+    </>
   );
 }

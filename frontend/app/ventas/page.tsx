@@ -79,7 +79,7 @@ export default function VentasPage() {
                 <td>{s.items.map((i) => `${i.productName} (${qty(i.quantity, i.unit)})`).join(', ')}</td>
                 <td>{s.paidInCash ? 'Efectivo' : 'Otro medio'}</td>
                 <td className="num">{money(s.total)}</td>
-                <td className="row-actions"><button className="danger" onClick={() => anular(s)}>Anular</button></td>
+                <td><div className="row-actions"><button className="danger" onClick={() => anular(s)}>Anular</button></div></td>
               </tr>
             ))}
             {sales.length === 0 && <tr><td colSpan={6} className="empty">No hay ventas en este período.</td></tr>}

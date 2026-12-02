@@ -29,7 +29,7 @@ export default function VenderPage() {
 
   const matches = useMemo(() => {
     const s = search.trim().toLowerCase();
-    return products.filter((p) => !s || p.name.toLowerCase().includes(s) || p.category?.name.toLowerCase().includes(s)).slice(0, 40);
+    return products.filter((p) => !s || p.name.toLowerCase().includes(s) || p.categories.some((c) => c.name.toLowerCase().includes(s))).slice(0, 40);
   }, [products, search]);
 
   const add = (p: Product) => {

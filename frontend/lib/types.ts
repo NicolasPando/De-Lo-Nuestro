@@ -5,6 +5,13 @@ export interface Category {
   name: string;
 }
 
+// Un lote es stock que entró junto y vence en la misma fecha. Vienen ordenados: vence primero el de arriba.
+export interface Batch {
+  id: string;
+  quantity: number;
+  expiresAt: string | null;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -13,9 +20,8 @@ export interface Product {
   salePrice: number;
   stock: number;
   lowStockThreshold: number;
-  expiresAt: string | null;
-  categoryId: string | null;
-  category: Category | null;
+  categories: Category[];
+  batches: Batch[];
 }
 
 export interface Summary {
